@@ -1,0 +1,108 @@
+name: GitHub Pages
+
+# 每小时刷新 DuckDB → 导出静态快照 → 发布到 GitHub Pages。
+# Pages 不运行 Python：站点只含 HTML / JS / JSON / CSS（由 scripts/export_static.py 生成）。
+on:
+  schedule:
+    - cron: "0 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# 同一时刻只允许一次 Pages 发布排队执行，避免覆盖彼此的产物。
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+env:
+  DATA_DIR: ./data
+
+jobs:
+  deploy:
+    name: Build static snapshot & deploy to Pages
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.13
+        uses: actions/setup-python@v5
+        with:
+          python-version-file: .python-version
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+          cache-dependency-glob: uv.lock
+
+      - name: Install dependencies
+        # --all-extras = dev + openbb（与 CI / demo.yml 一致）。
+        run: uv sync --frozen --all-extras
+
+      # 复用上一次 Pages 运行生成的 DuckDB：上游免费档 10 req/h，避免每次全量重拉。
+      # 前缀与 demo.yml 的 demo-duckdb- 隔离，两个 workflow 不会互相踩缓存。
+      - name: Restore DuckDB cache
+        uses: actions/cache@v4
+        with:
+          path: data/*.duckdb*
+          key: pages-duckdb-${{ github.run_id }}
+          restore-keys: |
+            pages-duckdb-
+
+      - name: Refresh DuckDB via ingest pipeline
+        # 走应用自身的采集编排（降级链 + 幂等 + 429 退避），不直接写 SQL。
+        # 密钥只经 GitHub Secrets 注入进程环境；不打印、不写入任何产物。
+        env:
+          EODHD_API_KEY: ${{ secrets.EODHD_API_KEY }}
+          BGEOMETRICS_API_KEY: ${{ secrets.BGEOMETRICS_API_KEY }}
+        run: |
+          uv run python - <<'PY'
+          import asyncio
+
+          from btc_radar.cache.store import DuckDBStore
+          from btc_radar.config import Settings
+          from btc_radar.domain import registry
+          from btc_radar.domain.weights import load_indicator_params
+          from btc_radar.services.ingest import run_ingest
+
+          settings = Settings()
+          settings.ensure_dirs()
+          registry.discover()
+          params = load_indicator_params(settings.indicators_config_path)
+
+          store = DuckDBStore(settings.db_path)
+          store.open()
+          try:
+              report = asyncio.run(
+                  run_ingest(store, settings, force=True, indicator_params=params)
+              )
+          finally:
+              store.close()
+
+          summary = report.to_dict()
+          print("ingest report:", summary)
+          if summary["price_rows"] == 0 and summary["indicator_rows"] == 0:
+              raise SystemExit("no rows ingested: refusing to publish an empty snapshot")
+          PY
+
+      - name: Export static site
+        # 只读取已刷新的 DuckDB，禁用 key / ingest，完全离线生成站点。
+        run: uv run python scripts/export_static.py --out site
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

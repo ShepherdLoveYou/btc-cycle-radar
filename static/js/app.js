@@ -1,6 +1,6 @@
 /** 前端入口：i18n 加载/切换、页面渲染、持久化。 */
 
-import { ApiError, getJson, postJson, showToast } from './api.js';
+import { ApiError, STATIC, detailHref, getJson, postJson, showToast } from './api.js';
 import { renderOverviewChart, renderSeries } from './charts.js';
 import {
   formatDate,
@@ -175,7 +175,7 @@ function renderStage() {
 function cardElement(card) {
   const link = document.createElement('a');
   link.className = `card card--${card.signal}`;
-  link.href = `/indicator/${encodeURIComponent(card.id)}`;
+  link.href = detailHref(card.id);
   link.setAttribute('aria-label', t(`indicator.${card.id}.name`));
 
   const head = document.createElement('div');
@@ -558,6 +558,8 @@ function renderSettings() {
   const demo = document.body.dataset.demo === '1';
   if (demoNotice) demoNotice.hidden = !demo;
   if (reload) reload.hidden = demo;
+  // 静态快照只读：隐藏配置重载按钮（demo.yml 的只读契约断言依赖上一行）。
+  if (reload && STATIC) reload.hidden = true;
 }
 
 async function reloadConfig() {
