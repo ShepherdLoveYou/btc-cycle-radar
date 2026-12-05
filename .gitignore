@@ -1,0 +1,35 @@
+# ---- secrets ----
+.env
+.env.*
+!.env.example
+
+# ---- data ----
+data/
+*.duckdb
+*.duckdb.wal
+*.duckdb.tmp/
+
+# ---- python ----
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+coverage.xml
+htmlcov/
+
+# ---- workbuddy local state ----
+.workbuddy-ai/
+
+# ---- os / editor ----
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp

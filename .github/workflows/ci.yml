@@ -1,0 +1,57 @@
+name: CI
+
+# 触发：push + pull_request（所有检查必须通过）
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+# 并发：同一分支的新提交取消旧的运行，节省配额
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality:
+    name: Lint · Test · Secret scan
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          # gitleaks 需要完整历史才能扫描全部提交
+          fetch-depth: 0
+
+      - name: Set up Python 3.13
+        uses: actions/setup-python@v5
+        with:
+          python-version-file: .python-version
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+          cache-dependency-glob: uv.lock
+
+      - name: Install dependencies
+        # --all-extras 同时装 dev（pytest/ruff/pytest-cov）与 openbb
+        # （test_parse_eodhd_crypto.py 需要 openbb_core）。只加 --extra dev
+        # 会把 openbb-core 从环境移除，导致测试收集失败。--frozen 不改 uv.lock。
+        # 全部依赖来自 lock 文件，测试默认断网、不需要任何 API key。
+        run: uv sync --frozen --all-extras
+
+      - name: Lint (ruff)
+        run: uv run ruff check .
+
+      - name: Test (coverage on domain layer)
+        # 断网、无 key 可跑：默认不执行 @pytest.mark.network 用例。
+        run: uv run pytest --cov=btc_radar.domain --cov-report=term-missing -q
+
+      - name: Secret scan (gitleaks)
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

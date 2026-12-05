@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block page %}settings{% endblock %}
+{% block title %}{{ t('settings.title') }} · {{ t('app.title') }}{% endblock %}
+
+{% block content %}
+<h1 class="page-title" data-i18n="settings.title">{{ t('settings.title') }}</h1>
+
+<section class="panel">
+  <h2 class="panel__title" data-i18n="settings.sources.title">{{ t('settings.sources.title') }}</h2>
+  <div class="table-wrap">
+    <table class="table" id="sources-table">
+      <thead>
+        <tr>
+          <th data-i18n="settings.sources.name">{{ t('settings.sources.name') }}</th>
+          <th data-i18n="settings.sources.capabilities">{{ t('settings.sources.capabilities') }}</th>
+          <th data-i18n="settings.sources.requires_key">{{ t('settings.sources.requires_key') }}</th>
+          <th data-i18n="settings.sources.status">{{ t('settings.sources.status') }}</th>
+          <th data-i18n="settings.sources.last_success">{{ t('settings.sources.last_success') }}</th>
+          <th data-i18n="settings.sources.note">{{ t('settings.sources.note') }}</th>
+        </tr>
+      </thead>
+      <tbody id="sources-body"></tbody>
+    </table>
+  </div>
+</section>
+
+<section class="panel">
+  <h2 class="panel__title" data-i18n="settings.config.title">{{ t('settings.config.title') }}</h2>
+  <dl class="kv">
+    <dt data-i18n="settings.config.weights_path">{{ t('settings.config.weights_path') }}</dt>
+    <dd id="config-weights">—</dd>
+    <dt data-i18n="settings.config.indicator_count">{{ t('settings.config.indicator_count') }}</dt>
+    <dd id="config-count">—</dd>
+    <dt data-i18n="settings.config.schema_version">{{ t('settings.config.schema_version') }}</dt>
+    <dd id="config-schema">—</dd>
+  </dl>
+  <p class="notice" id="demo-readonly" hidden data-i18n="settings.config.demo_readonly">{{ t('settings.config.demo_readonly') }}</p>
+  <button type="button" class="btn" id="reload-config" data-i18n="settings.config.reload">{{ t('settings.config.reload') }}</button>
+</section>
+
+<section class="panel">
+  <h2 class="panel__title" data-i18n="settings.howto.title">{{ t('settings.howto.title') }}</h2>
+  <ol class="steps">
+    <li data-i18n="settings.howto.step1">{{ t('settings.howto.step1') }}</li>
+    <li data-i18n="settings.howto.step2">{{ t('settings.howto.step2') }}</li>
+    <li data-i18n="settings.howto.step3">{{ t('settings.howto.step3') }}</li>
+  </ol>
+  <p class="muted" data-i18n="settings.howto.note">{{ t('settings.howto.note') }}</p>
+</section>
+
+<section class="panel">
+  <h2 class="panel__title" data-i18n="settings.about.title">{{ t('settings.about.title') }}</h2>
+  <dl class="kv">
+    <dt data-i18n="settings.about.version">{{ t('settings.about.version') }}</dt>
+    <dd>v{{ version }}</dd>
+    <dt data-i18n="settings.about.license">{{ t('settings.about.license') }}</dt>
+    <dd>AGPL-3.0-only</dd>
+    <dt data-i18n="settings.about.disclaimer">{{ t('settings.about.disclaimer') }}</dt>
+    <dd data-i18n="app.footer.disclaimer">{{ t('app.footer.disclaimer') }}</dd>
+  </dl>
+</section>
+{% endblock %}

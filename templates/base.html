@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="{{ lang }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{{ t('app.title') }}{% endblock %}</title>
+  <meta name="description" content="{{ t('app.subtitle') }}">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><text y='26' font-size='26'>₿</text></svg>">
+  <link rel="stylesheet" href="/static/css/styles.css">
+  <script src="/static/vendor/chart.umd.min.js" defer></script>
+  <script type="module" src="/static/js/app.js"></script>
+</head>
+<body data-lang="{{ lang }}" data-page="{% block page %}index{% endblock %}" data-demo="{{ '1' if demo_mode else '0' }}">
+  <header class="topbar">
+    <a class="brand" href="/">
+      <span class="brand__mark" aria-hidden="true">₿</span>
+      <span class="brand__text" data-i18n="app.title">{{ t('app.title') }}</span>
+    </a>
+    <nav class="topnav" aria-label="Primary">
+      <a href="/" class="topnav__link{% if nav == 'overview' %} is-active{% endif %}" data-i18n="app.nav.overview">{{ t('app.nav.overview') }}</a>
+      <a href="/settings" class="topnav__link{% if nav == 'settings' %} is-active{% endif %}" data-i18n="app.nav.settings">{{ t('app.nav.settings') }}</a>
+    </nav>
+    <div class="topbar__right">
+      <span class="demo-badge" data-i18n="app.demo_badge"{% if not demo_mode %} hidden{% endif %}>{{ t('app.demo_badge') }}</span>
+      <div class="lang-switch" role="group" aria-label="Language">
+        <button type="button" class="lang-switch__btn{% if lang == 'zh' %} is-active{% endif %}" data-lang-btn="zh">中</button>
+        <button type="button" class="lang-switch__btn{% if lang == 'en' %} is-active{% endif %}" data-lang-btn="en">EN</button>
+      </div>
+      <span class="data-time">
+        <span data-i18n="app.data_time">{{ t('app.data_time') }}</span>
+        <span class="data-time__value" id="data-time">—</span>
+      </span>
+    </div>
+  </header>
+
+  <main class="page">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="footer">
+    <span data-i18n="app.footer.disclaimer">{{ t('app.footer.disclaimer') }}</span>
+    <span class="footer__sep" aria-hidden="true">·</span>
+    <span data-i18n="app.footer.license">{{ t('app.footer.license') }}</span>
+    <span class="footer__sep" aria-hidden="true">·</span>
+    <span class="footer__version">v{{ version }}</span>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+</body>
+</html>

@@ -1,0 +1,47 @@
+BTC Cycle Radar
+Copyright (C) 2026 CrisisAlpha-Lab
+
+This program is free software: you can redistribute it and/or modify it under
+the terms of the GNU Affero General Public License as published by the Free
+Software Foundation, either version 3 of the License, or (at your option) any
+later version. See LICENSE for the full text.
+
+This program is distributed in the hope that it will be useful, but WITHOUT ANY
+WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A
+PARTICULAR PURPOSE. See the GNU Affero General Public License for more details.
+
+================================================================================
+Third-party components and attributions
+================================================================================
+
+1) openbb-core
+   Copyright (c) OpenBB Workspace / OpenBB Platform contributors
+   License: AGPL-3.0-only
+   Usage: provider/fetcher contracts and standard error types, used as an SDK.
+   Source: https://github.com/OpenBB-finance/OpenBB
+
+2) openbb-eodhd (vendored at src/openbb_eodhd/, unmodified upstream files plus
+   an additive crypto_historical model)
+   Copyright (c) CrisisAlpha-Lab
+   License: AGPL-3.0-only (see src/openbb_eodhd/LICENSE)
+   Source: https://github.com/CrisisAlpha-Lab/openbb-eodhd
+   Local additions: eodhd_parse.crypto_ohlcv_rows(), models/crypto_historical.py,
+   and the CryptoHistorical fetcher registration in openbb_eodhd/__init__.py.
+   These additions are released under the same AGPL-3.0-only license.
+
+3) Chart.js 4.4.x (vendored at static/vendor/chart.umd.min.js)
+   Copyright (c) Chart.js contributors
+   License: MIT (see static/vendor/LICENSE.chartjs)
+   Source: https://github.com/chartjs/Chart.js
+
+4) Data sources (accessed at runtime, not redistributed)
+   - mempool.space public API — free, no key required.
+   - BGeometrics bitcoin-data.com API — free tier limited to 10 requests/hour.
+   - EODHD — requires a paid API key supplied by the operator via environment.
+
+================================================================================
+Data disclaimer
+================================================================================
+All on-chain metrics are provided by third parties and may be delayed,
+incomplete or defined differently across providers. This software is for
+research only and does not constitute investment advice.

@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block page %}indicator{% endblock %}
+{% block title %}{% if not not_found %}{{ t('indicator.' + spec.id + '.name') }}{% else %}{{ t('detail.not_found') }}{% endif %} · {{ t('app.title') }}{% endblock %}
+
+{% block content %}
+{% if not_found %}
+<section class="empty">
+  <h1 class="empty__title" data-i18n="detail.not_found">{{ t('detail.not_found') }}</h1>
+  <p class="empty__hint" data-i18n="detail.not_found_hint">{{ t('detail.not_found_hint') }}</p>
+  <a class="link" href="/" data-i18n="common.back">{{ t('common.back') }}</a>
+</section>
+{% else %}
+<a class="back-link" href="/" data-i18n="common.back">{{ t('common.back') }}</a>
+
+<section class="detail-head">
+  <div>
+    <h1 class="detail-head__title" id="indicator-name">{{ t('indicator.' + spec.id + '.name') }}</h1>
+    <p class="detail-head__short" id="indicator-short">{{ t('indicator.' + spec.id + '.short') }}</p>
+  </div>
+  <div class="range-switch" role="group" aria-label="Range">
+    <button type="button" class="chip" data-range="1y" data-i18n="detail.range.1y">{{ t('detail.range.1y') }}</button>
+    <button type="button" class="chip" data-range="3y" data-i18n="detail.range.3y">{{ t('detail.range.3y') }}</button>
+    <button type="button" class="chip is-active" data-range="all" data-i18n="detail.range.all">{{ t('detail.range.all') }}</button>
+  </div>
+</section>
+
+<section class="detail-grid">
+  <div class="panel">
+    <div class="stat"><span class="stat__label" data-i18n="common.current">{{ t('common.current') }}</span><strong class="stat__value" id="detail-value">—</strong></div>
+    <div class="stat"><span class="stat__label" data-i18n="common.percentile">{{ t('common.percentile') }}</span><strong class="stat__value" id="detail-percentile">—</strong></div>
+    <div class="stat"><span class="stat__label" data-i18n="common.vote">{{ t('common.vote') }}</span><strong class="stat__value" id="detail-vote">—</strong></div>
+    <div class="stat"><span class="stat__label" data-i18n="common.weight">{{ t('common.weight') }}</span><strong class="stat__value" id="detail-weight">—</strong></div>
+  </div>
+  <div class="panel">
+    <div class="stat"><span class="stat__label" data-i18n="common.source">{{ t('common.source') }}</span><strong class="stat__value" id="detail-source">—</strong></div>
+    <div class="stat"><span class="stat__label" data-i18n="common.window">{{ t('common.window') }}</span><strong class="stat__value" id="detail-window">—</strong></div>
+    <div class="stat"><span class="stat__label" data-i18n="common.updated">{{ t('common.updated') }}</span><strong class="stat__value" id="detail-updated">—</strong></div>
+    <div class="stat"><span class="stat__label" data-i18n="common.status">{{ t('common.status') }}</span><strong class="stat__value" id="detail-status">—</strong></div>
+  </div>
+</section>
+
+<p class="notice notice--warn" id="short-window" hidden></p>
+
+<section class="panel panel--chart">
+  <div class="chart-wrap">
+    <canvas id="series-chart" aria-label="{{ t('detail.title') }}" role="img"></canvas>
+    <p class="chart-empty" id="chart-empty" hidden data-i18n="chart.empty">{{ t('chart.empty') }}</p>
+  </div>
+</section>
+
+<section class="panel panel--text">
+  <h2 class="panel__title" data-i18n="detail.title">{{ t('detail.title') }}</h2>
+  <p id="indicator-desc">{{ t('indicator.' + spec.id + '.desc') }}</p>
+  <p class="muted"><span data-i18n="detail.formula">{{ t('detail.formula') }}</span> · <span id="indicator-formula">{{ t('indicator.' + spec.id + '.formula') }}</span></p>
+  <p class="muted" data-i18n="detail.percentile_note">{{ t('detail.percentile_note') }}</p>
+</section>
+
+<script>
+  window.__SPEC__ = {{ spec | tojson }};
+</script>
+{% endif %}
+{% endblock %}

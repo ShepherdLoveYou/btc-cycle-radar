@@ -1,0 +1,92 @@
+# config/weights.yaml — 阶段判定权重与阈值（P0-09）
+#
+# 缺任何必填键 → 启动失败并报出完整路径（例如 `indicators.mvrv_z.weight`），
+# 绝不静默使用默认值。校验项：
+#   ① 权重和为 1.0（±1e-6）
+#   ② indicators 键集合 == 注册表 card_specs() 的 ID 集合（多/少都报错）
+#   ③ absolute_bands 无重叠、无空洞、覆盖全实数轴
+#   ④ stage.boundaries 严格递增且落在 (-2, 2)
+schema_version: 1
+
+percentile:
+  window: expanding          # 仅支持 expanding（P2 再开放 rolling）
+  min_days: 365              # 少于此天数不计算分位
+  low_confidence_days: 730   # 少于此天数 → confidence 至少降为 low
+
+stage:
+  boundaries:                # 必须严格递增，且落在 (-2, 2)
+    capitulation_max: -1.2
+    accumulation_max: -0.35
+    markup_max: 0.35
+    distribution_max: 1.2
+  min_coverage: 0.60         # 有效权重覆盖率低于此值 → low
+  medium_coverage: 0.80
+  medium_window_days: 1095
+
+percentile_bands:            # 默认五档（低于 p10 → -2；[p10,p30) → -1；[p30,p70) → 0；[p70,p90) → +1；≥p90 → +2）
+  p10: -2
+  p30: -1
+  p70: 0
+  p90: 1
+
+indicators:
+  mvrv_z:
+    weight: 0.15
+    vote_basis: absolute
+    absolute_bands:          # 按 gte/lt 匹配；必须无重叠、无空洞
+      - {vote: -2, lt: 0}
+      - {vote: -1, gte: 0, lt: 1}
+      - {vote: 0,  gte: 1, lt: 2}
+      - {vote: 1,  gte: 2, lt: 3}
+      - {vote: 2,  gte: 3}
+  puell:
+    weight: 0.12
+    vote_basis: absolute
+    absolute_bands:
+      - {vote: -2, lt: 0.5}
+      - {vote: -1, gte: 0.5, lt: 1}
+      - {vote: 0,  gte: 1, lt: 2}
+      - {vote: 1,  gte: 2, lt: 3}
+      - {vote: 2,  gte: 3}
+  sopr:
+    weight: 0.12
+    vote_basis: absolute
+    absolute_bands:
+      - {vote: -2, lt: 0.95}
+      - {vote: -1, gte: 0.95, lt: 1.0}
+      - {vote: 0,  gte: 1.0, lt: 1.05}
+      - {vote: 1,  gte: 1.05, lt: 1.10}
+      - {vote: 2,  gte: 1.10}
+  ahr999:
+    weight: 0.12
+    vote_basis: absolute
+    absolute_bands:
+      - {vote: -2, lt: 0.45}
+      - {vote: -1, gte: 0.45, lt: 0.8}
+      - {vote: 0,  gte: 0.8, lt: 1.2}
+      - {vote: 1,  gte: 1.2, lt: 2}
+      - {vote: 2,  gte: 2}
+  mayer:
+    weight: 0.10
+    vote_basis: absolute
+    absolute_bands:
+      - {vote: -2, lt: 0.8}
+      - {vote: -1, gte: 0.8, lt: 1.0}
+      - {vote: 0,  gte: 1.0, lt: 1.5}
+      - {vote: 1,  gte: 1.5, lt: 2.4}
+      - {vote: 2,  gte: 2.4}
+  nupl:
+    weight: 0.10
+    vote_basis: percentile
+  mvrv_ratio:
+    weight: 0.08
+    vote_basis: percentile
+  realized_price:
+    weight: 0.07
+    vote_basis: percentile
+  sth_lth_rp:
+    weight: 0.07
+    vote_basis: percentile
+  ma200w:
+    weight: 0.07
+    vote_basis: percentile

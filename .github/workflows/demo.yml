@@ -1,0 +1,157 @@
+name: Demo Refresh
+
+# 每日 UTC 02:00 自动刷新 demo 数据；也可手动触发。
+on:
+  schedule:
+    - cron: "0 2 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  # demo 实例为只读：配置重载返回 403，设置页由 app.js 隐藏重载按钮。
+  DEMO_MODE: "1"
+  DATA_DIR: ./data
+
+concurrency:
+  group: demo-refresh
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    name: Refresh DuckDB & publish demo bundle
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.13
+        uses: actions/setup-python@v5
+        with:
+          python-version-file: .python-version
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+          cache-dependency-glob: uv.lock
+
+      - name: Install dependencies
+        # --all-extras = dev + openbb（与 CI 一致；openbb_core 为测试/契约所需）。
+        run: uv sync --frozen --all-extras
+
+      # 复用上一次运行生成的 DuckDB：上游免费档 10 req/h，避免每次全量重拉。
+      - name: Restore DuckDB cache
+        uses: actions/cache@v4
+        with:
+          path: data/*.duckdb*
+          key: demo-duckdb-${{ github.run_id }}
+          restore-keys: |
+            demo-duckdb-
+
+      - name: Refresh DuckDB via ingest pipeline
+        # 走应用自身的采集编排（降级链 + 幂等 + 429 退避），不直接写 SQL。
+        # 无 key 也能跑：价格用 mempool，链上用 BGeometrics 免费档。
+        env:
+          EODHD_API_KEY: ${{ secrets.EODHD_API_KEY }}
+          BGEOMETRICS_API_KEY: ${{ secrets.BGEOMETRICS_API_KEY }}
+        run: |
+          uv run python - <<'PY'
+          import asyncio
+
+          from btc_radar.cache.store import DuckDBStore
+          from btc_radar.config import Settings
+          from btc_radar.domain import registry
+          from btc_radar.domain.weights import load_indicator_params
+          from btc_radar.services.ingest import run_ingest
+
+          settings = Settings()
+          settings.ensure_dirs()
+          registry.discover()
+          params = load_indicator_params(settings.indicators_config_path)
+
+          store = DuckDBStore(settings.db_path)
+          store.open()
+          try:
+              report = asyncio.run(
+                  run_ingest(store, settings, force=True, indicator_params=params)
+              )
+          finally:
+              store.close()
+
+          summary = report.to_dict()
+          print("ingest report:", summary)
+          if summary["price_rows"] == 0 and summary["indicator_rows"] == 0:
+              raise SystemExit("no rows ingested: refusing to publish an empty demo")
+          PY
+
+      - name: Verify DEMO_MODE read-only contract
+        # 代码已实现，这里只验证定时刷新没有破坏只读契约：
+        #   /healthz.demo_mode = true；POST /api/v1/config/reload = 403；
+        #   设置页 body 带 data-demo="1"（app.js 据此隐藏 #reload-config）。
+        run: |
+          uv run python - <<'PY'
+          from pathlib import Path
+
+          from fastapi.testclient import TestClient
+
+          from btc_radar.api.app import create_app
+
+          app = create_app(enable_ingest=False)
+          with TestClient(app) as client:
+              health = client.get("/healthz")
+              assert health.status_code == 200, health.text
+              assert health.json()["demo_mode"] is True, health.text
+
+              reload_resp = client.post("/api/v1/config/reload")
+              assert reload_resp.status_code == 403, reload_resp.text
+              assert reload_resp.json()["error"]["type"] == "DemoReadOnly", reload_resp.text
+
+              settings_html = client.get("/settings").text
+              assert 'data-demo="1"' in settings_html, "settings page lost data-demo marker"
+
+          js = Path("static/js/app.js").read_text(encoding="utf-8")
+          assert "reload.hidden = demo" in js, "reload button hide logic was removed"
+          print("demo read-only contract: OK")
+          PY
+
+      - name: Build demo bundle
+        # 产物 = 应用代码 + 模板/静态资源 + 配置 + 已刷新的 DuckDB。
+        # 与 Dockerfile 的运行期布局一致，可直接交给任意部署平台。
+        run: |
+          mkdir -p demo-build
+          cp -r src templates static config demo-build/
+          cp README.md LICENSE NOTICE pyproject.toml uv.lock .env.example demo-build/
+          mkdir -p demo-build/data
+          cp data/*.duckdb* demo-build/data/ 2>/dev/null || true
+          printf '{"built_at":"%s","commit":"%s","demo_mode":1}\n' \
+            "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$GITHUB_SHA" > demo-build/build-info.json
+          tar -czf demo-bundle.tar.gz -C demo-build .
+          ls -lh demo-bundle.tar.gz
+
+      - name: Upload demo artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: demo-bundle
+          path: demo-bundle.tar.gz
+          retention-days: 14
+
+      # ------------------------------------------------------------------
+      # 部署平台未定：下面是占位步骤，确定平台后取消注释即可。
+      #
+      # Fly.io:
+      #   - name: Deploy to Fly.io
+      #     env:
+      #       FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
+      #     uses: superfly/flyctl-actions/setup-flyctl@master
+      #   - run: flyctl deploy --remote-only --build-arg DEMO_MODE=1
+      #
+      # Render (通过 deploy hook 触发其拉取本 commit):
+      #   - name: Trigger Render deploy
+      #     run: curl -fsS -X POST "$RENDER_DEPLOY_HOOK_URL"
+      #     env:
+      #       RENDER_DEPLOY_HOOK_URL: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+      # ------------------------------------------------------------------

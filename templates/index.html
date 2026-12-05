@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block page %}index{% endblock %}
+{% block title %}{{ t('app.title') }} · {{ t('app.nav.overview') }}{% endblock %}
+
+{% block content %}
+<section class="stage-panel" id="stage-panel" data-stage="">
+  <div class="stage-panel__head">
+    <h1 class="stage-panel__label" data-i18n="index.stage_title">{{ t('index.stage_title') }}</h1>
+    <span class="stage-panel__name" id="stage-name">—</span>
+    <span class="stage-panel__confidence" id="stage-confidence"></span>
+  </div>
+  <p class="stage-panel__hint" id="stage-hint"></p>
+  <div class="stage-panel__metrics">
+    <div class="metric">
+      <span class="metric__label" data-i18n="common.score">{{ t('common.score') }}</span>
+      <strong class="metric__value" id="stage-score">—</strong>
+    </div>
+    <div class="metric">
+      <span class="metric__label" data-i18n="common.coverage">{{ t('common.coverage') }}</span>
+      <strong class="metric__value" id="stage-coverage">—</strong>
+    </div>
+    <div class="metric">
+      <span class="metric__label" data-i18n="common.window">{{ t('common.window') }}</span>
+      <strong class="metric__value" id="stage-window">—</strong>
+    </div>
+  </div>
+  <p class="notice notice--warn" id="low-confidence" hidden data-i18n="index.low_confidence_hint">{{ t('index.low_confidence_hint') }}</p>
+
+  <details class="evidence" id="evidence">
+    <summary class="evidence__summary" data-i18n="common.evidence">{{ t('common.evidence') }}</summary>
+    <div class="table-wrap">
+      <table class="table">
+        <thead>
+          <tr>
+            <th data-i18n="index.votes.indicator">{{ t('index.votes.indicator') }}</th>
+            <th data-i18n="index.votes.value">{{ t('index.votes.value') }}</th>
+            <th data-i18n="index.votes.percentile">{{ t('index.votes.percentile') }}</th>
+            <th data-i18n="index.votes.vote">{{ t('index.votes.vote') }}</th>
+            <th data-i18n="index.votes.weight">{{ t('index.votes.weight') }}</th>
+            <th data-i18n="index.votes.contribution">{{ t('index.votes.contribution') }}</th>
+          </tr>
+        </thead>
+        <tbody id="votes-body"></tbody>
+      </table>
+    </div>
+  </details>
+</section>
+
+<section class="panel panel--chart chart-overview" id="overview-chart-panel">
+  <div class="section-head">
+    <h2 class="section-head__title" data-i18n="index.chart.title">{{ t('index.chart.title') }}</h2>
+    <div class="sort-controls" role="group" aria-label="Range">
+      <button type="button" class="chip" data-overview-range="1y" data-i18n="index.chart.range_1y">{{ t('index.chart.range_1y') }}</button>
+      <button type="button" class="chip" data-overview-range="3y" data-i18n="index.chart.range_3y">{{ t('index.chart.range_3y') }}</button>
+      <button type="button" class="chip is-active" data-overview-range="all" data-i18n="index.chart.range_all">{{ t('index.chart.range_all') }}</button>
+    </div>
+  </div>
+  <p class="chart-price" id="overview-chart-price" hidden></p>
+  <div class="chart-wrap">
+    <canvas id="overview-chart"></canvas>
+    <p class="chart-empty" id="overview-chart-empty" data-i18n="chart.empty">{{ t('chart.empty') }}</p>
+  </div>
+</section>
+
+<section class="cards-section">
+  <div class="section-head">
+    <h2 class="section-head__title" data-i18n="index.cards_title">{{ t('index.cards_title') }}</h2>
+    <div class="sort-controls" role="group" aria-label="Sort">
+      <button type="button" class="chip is-active" data-sort="category" data-i18n="index.sort.category">{{ t('index.sort.category') }}</button>
+      <button type="button" class="chip" data-sort="signal" data-i18n="index.sort.signal">{{ t('index.sort.signal') }}</button>
+    </div>
+  </div>
+  <div class="cards" id="cards" aria-live="polite"></div>
+  <div class="empty" id="empty-state" hidden>
+    <h3 class="empty__title" data-i18n="common.empty_title">{{ t('common.empty_title') }}</h3>
+    <p class="empty__hint" data-i18n="common.empty_hint">{{ t('common.empty_hint') }}</p>
+    <a class="link" href="/settings" data-i18n="app.nav.settings">{{ t('app.nav.settings') }}</a>
+  </div>
+</section>
+{% endblock %}
