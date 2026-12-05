@@ -72,3 +72,26 @@ def test_json_files_are_valid() -> None:
 
     for lang in available_langs():
         json.loads((I18N_DIR / f"{lang}.json").read_text(encoding="utf-8"))
+
+
+HERO_KEYS = (
+    "index.hero.label",
+    "index.hero.title",
+    "index.hero.unit",
+    "index.hero.note",
+    "index.hero.no_data",
+)
+
+
+def test_hero_keys_exist_in_both_langs() -> None:
+    """hero 文案是首屏唯一的信息入口，双语都必须有非空译文。
+
+    `test_en_covers_all_zh_keys` 只保证 zh/en 键集一致，两边同时丢失同一个 key 时
+    它不会失败；这里按 key 名逐个锁死，防止「双语一起丢」的静默回归。
+    """
+    for lang in ("zh", "en"):
+        data = load_dict(lang)
+        for key in HERO_KEYS:
+            assert key in data, f"{lang} 缺少 {key}"
+            assert data[key].strip(), f"{lang} 的 {key} 为空"
+

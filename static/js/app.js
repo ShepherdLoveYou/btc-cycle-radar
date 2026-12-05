@@ -1,7 +1,7 @@
 /** 前端入口：i18n 加载/切换、页面渲染、持久化。 */
 
 import { ApiError, STATIC, detailHref, getJson, postJson, showToast } from './api.js';
-import { renderOverviewChart, renderSeries } from './charts.js';
+import { destroyChart, renderOverviewChart, renderSeries } from './charts.js';
 import {
   formatDate,
   formatDateTime,
@@ -126,6 +126,12 @@ function setDataTime(value) {
   node.textContent = value ? formatDate(value) : '—';
 }
 
+/** 取节点并写文本；节点缺失时静默跳过（各页面共用一个脚本）。 */
+function setText(id, text) {
+  const node = document.getElementById(id);
+  if (node) node.textContent = text;
+}
+
 /* ------------------------------------------------------------------ 总览 */
 
 function stageConfidenceText(stage) {
@@ -136,19 +142,44 @@ function stageConfidenceText(stage) {
   return reasons.length ? `${label} · ${reasons.join(' / ')}` : label;
 }
 
-function renderStage() {
-  const stage = state.snapshot.data.stage;
+/** hero 无数据态：h1 与标签常驻，只把数字/阶段/置信度置 "—"（设计 §12-4）。 */
+function renderHeroNoData() {
   const panel = document.getElementById('stage-panel');
+  if (panel) {
+    panel.hidden = false;
+    panel.dataset.stage = '';
+  }
+  setText('stage-score', '—');
+  setText('stage-name', '—');
+  setText('stage-coverage', '—');
+  setText('stage-window', '—');
+  const confidenceNode = document.getElementById('stage-confidence');
+  if (confidenceNode) {
+    confidenceNode.textContent = '';
+    delete confidenceNode.dataset.confidence;
+  }
+  setText('stage-hint', '');
+  const noDataNode = document.getElementById('hero-no-data');
+  if (noDataNode) noDataNode.hidden = false;
+  const lowNode = document.getElementById('low-confidence');
+  if (lowNode) lowNode.hidden = true;
+}
+
+function renderStage() {
+  const stage = state.snapshot && state.snapshot.data ? state.snapshot.data.stage : null;
   const empty = document.getElementById('empty-state');
   const cards = document.getElementById('cards');
   if (!stage) {
-    if (panel) panel.hidden = true;
+    renderHeroNoData();
     if (cards) cards.hidden = true;
     if (empty) empty.hidden = false;
     return;
   }
+  const noDataNode = document.getElementById('hero-no-data');
+  if (noDataNode) noDataNode.hidden = true;
   if (empty) empty.hidden = true;
   if (cards) cards.hidden = false;
+  const panel = document.getElementById('stage-panel');
   if (panel) {
     panel.hidden = false;
     panel.dataset.stage = stage.id;
@@ -192,6 +223,18 @@ function cardElement(card) {
   value.className = `card__value${card.stale ? ' card__value--stale' : ''}`;
   value.textContent = formatNumber(card.value, card, state.lang, t('common.na'));
 
+  // 分位细条：轨道固定，填充宽度由 inline style 指定（语义色由 CSS 按 card--{signal} 决定）。
+  const bar = document.createElement('span');
+  bar.className = 'card__bar';
+  const barFill = document.createElement('i');
+  barFill.className = 'card__bar-fill';
+  const percentileValue = Number(card.percentile);
+  const ratio = Number.isFinite(percentileValue)
+    ? Math.min(Math.max(percentileValue, 0), 1)
+    : 0;
+  barFill.style.width = `${(ratio * 100).toFixed(1)}%`;
+  bar.append(barFill);
+
   const meta = document.createElement('div');
   meta.className = 'card__meta';
   const percentile = document.createElement('span');
@@ -217,7 +260,7 @@ function cardElement(card) {
     foot.append(vote);
   }
 
-  link.append(head, value, meta, foot);
+  link.append(head, value, bar, meta, foot);
   return link;
 }
 
@@ -338,8 +381,8 @@ function updateOverviewRangeButtons() {
 }
 
 function renderOverview() {
-  const canvas = document.getElementById('overview-chart');
-  if (!canvas) return;
+  const host = document.getElementById('overview-chart');
+  if (!host) return;
   const empty = document.getElementById('overview-chart-empty');
   const data = state.overview;
   const series = data && Array.isArray(data.series) ? data.series : [];
@@ -350,10 +393,7 @@ function renderOverview() {
   if (empty) empty.hidden = hasData;
   updateOverviewRangeButtons();
   overviewPosition(data);
-  if (canvas._chart) {
-    canvas._chart.destroy();
-    canvas._chart = null;
-  }
+  destroyChart(host);
   if (!hasData) return;
   const labelMap = {
     price: t('index.chart.series.price'),
@@ -363,7 +403,13 @@ function renderOverview() {
     ma200w: t('index.chart.series.ma200w'),
     live: t('index.chart.series.live'),
   };
-  renderOverviewChart(canvas, data, { labelMap, live: state.livePrice });
+  renderOverviewChart(host, data, {
+    lang: state.lang,
+    labelMap,
+    live: state.livePrice,
+    legendEl: document.getElementById('overview-chart-legend'),
+    emptyEl: empty,
+  });
 }
 
 async function loadLivePrice() {
@@ -412,10 +458,9 @@ async function initIndex() {
     renderCards();
     renderVotes();
   } catch (error) {
-    const empty = document.getElementById('empty-state');
-    if (empty) empty.hidden = false;
-    const panel = document.getElementById('stage-panel');
-    if (panel) panel.hidden = true;
+    // 无数据态：hero 常驻（数字置 "—" + no_data 提示），卡片区显示空态。
+    state.snapshot = null;
+    renderStage();
     if (!(error instanceof ApiError && error.status === 503)) {
       showToast(t('app.error'), true);
     }
@@ -461,13 +506,21 @@ function updateRangeButtons(series) {
 }
 
 function renderChart(series) {
-  const canvas = document.getElementById('series-chart');
+  const host = document.getElementById('series-chart');
   const empty = document.getElementById('chart-empty');
-  if (!canvas) return;
+  if (!host) return;
   const hasData = series && Array.isArray(series.points) && series.points.length > 0;
   if (empty) empty.hidden = hasData;
-  if (!hasData) return;
-  renderSeries(canvas, series, { lang: state.lang, actualLabel: t('chart.actual') });
+  if (!hasData) {
+    destroyChart(host);
+    return;
+  }
+  renderSeries(host, series, {
+    lang: state.lang,
+    actualLabel: t('chart.actual'),
+    legendEl: document.getElementById('series-chart-legend'),
+    emptyEl: empty,
+  });
 
   const shortWindow = document.getElementById('short-window');
   if (shortWindow) {

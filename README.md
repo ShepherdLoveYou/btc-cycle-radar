@@ -47,7 +47,7 @@ uv run pytest -q
 ## 2. 架构 / Architecture
 
 ```
-L5 表现层   Jinja2 模板 + 原生 ES Module + Chart.js（本地 vendor，断网可用）
+L5 表现层   Jinja2 模板 + 原生 ES Module + Lightweight Charts（本地 vendor，断网可用）
 L4 接口层   FastAPI：/api/v1/*（Pydantic 响应模型 = 对外契约）
 L3 应用层   services/：ingest（降级链 + 幂等）、snapshot（分位→投票→阶段）、sources、refresh
 L2a 领域层  domain/：纯函数（指标、扩展窗口分位、加权投票、阶段判定），禁止 I/O
@@ -157,7 +157,7 @@ API 路由、快照组装与前端卡片全部由注册表驱动，无需改动�
 | 本项目 | **AGPL-3.0-only**（见 `LICENSE`） |
 | `openbb-core` | AGPL-3.0-only |
 | `openbb-eodhd`（vendored 于 `src/openbb_eodhd/`） | AGPL-3.0-only |
-| Chart.js 4.4.x（vendored 于 `static/vendor/`） | MIT |
+| TradingView Lightweight Charts 5.3.0（vendored 于 `static/vendor/`） | Apache-2.0 |
 | FastAPI / uvicorn / Jinja2 / DuckDB / pandas / numpy / pydantic / httpx | MIT / BSD / Apache-2.0 |
 
 上游归属详见 `NOTICE`。AGPL 传染性要求：若你修改本项目并通过网络提供服务，必须向使用者提供对应源码。

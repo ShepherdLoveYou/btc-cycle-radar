@@ -10,7 +10,7 @@
   <a class="link" href="/" data-i18n="common.back">{{ t('common.back') }}</a>
 </section>
 {% else %}
-<a class="back-link" href="/" data-i18n="common.back">{{ t('common.back') }}</a>
+<a class="back-link" href="/"><span aria-hidden="true">←</span> <span data-i18n="common.back">{{ t('common.back') }}</span></a>
 
 <section class="detail-head">
   <div>
@@ -24,34 +24,59 @@
   </div>
 </section>
 
-<section class="detail-grid">
-  <div class="panel">
-    <div class="stat"><span class="stat__label" data-i18n="common.current">{{ t('common.current') }}</span><strong class="stat__value" id="detail-value">—</strong></div>
-    <div class="stat"><span class="stat__label" data-i18n="common.percentile">{{ t('common.percentile') }}</span><strong class="stat__value" id="detail-percentile">—</strong></div>
-    <div class="stat"><span class="stat__label" data-i18n="common.vote">{{ t('common.vote') }}</span><strong class="stat__value" id="detail-vote">—</strong></div>
-    <div class="stat"><span class="stat__label" data-i18n="common.weight">{{ t('common.weight') }}</span><strong class="stat__value" id="detail-weight">—</strong></div>
+<section class="detail-stats">
+  <div class="stat">
+    <span class="stat__label" data-i18n="common.current">{{ t('common.current') }}</span>
+    <strong class="stat__value" id="detail-value">—</strong>
   </div>
-  <div class="panel">
-    <div class="stat"><span class="stat__label" data-i18n="common.source">{{ t('common.source') }}</span><strong class="stat__value" id="detail-source">—</strong></div>
-    <div class="stat"><span class="stat__label" data-i18n="common.window">{{ t('common.window') }}</span><strong class="stat__value" id="detail-window">—</strong></div>
-    <div class="stat"><span class="stat__label" data-i18n="common.updated">{{ t('common.updated') }}</span><strong class="stat__value" id="detail-updated">—</strong></div>
-    <div class="stat"><span class="stat__label" data-i18n="common.status">{{ t('common.status') }}</span><strong class="stat__value" id="detail-status">—</strong></div>
+  <div class="stat">
+    <span class="stat__label" data-i18n="common.percentile">{{ t('common.percentile') }}</span>
+    <strong class="stat__value" id="detail-percentile">—</strong>
+  </div>
+  <div class="stat">
+    <span class="stat__label" data-i18n="common.vote">{{ t('common.vote') }}</span>
+    <strong class="stat__value" id="detail-vote">—</strong>
+  </div>
+  <div class="stat">
+    <span class="stat__label" data-i18n="common.weight">{{ t('common.weight') }}</span>
+    <strong class="stat__value" id="detail-weight">—</strong>
+  </div>
+</section>
+
+<section class="detail-stats detail-stats--dim">
+  <div class="stat">
+    <span class="stat__label" data-i18n="common.source">{{ t('common.source') }}</span>
+    <strong class="stat__value" id="detail-source">—</strong>
+  </div>
+  <div class="stat">
+    <span class="stat__label" data-i18n="common.window">{{ t('common.window') }}</span>
+    <strong class="stat__value" id="detail-window">—</strong>
+  </div>
+  <div class="stat">
+    <span class="stat__label" data-i18n="common.updated">{{ t('common.updated') }}</span>
+    <strong class="stat__value" id="detail-updated">—</strong>
+  </div>
+  <div class="stat">
+    <span class="stat__label" data-i18n="common.status">{{ t('common.status') }}</span>
+    <strong class="stat__value" id="detail-status">—</strong>
   </div>
 </section>
 
 <p class="notice notice--warn" id="short-window" hidden></p>
 
 <section class="panel panel--chart">
-  <div class="chart-wrap">
-    <canvas id="series-chart" aria-label="{{ t('detail.title') }}" role="img"></canvas>
+  <div class="chart-wrap chart-wrap--detail">
+    <div class="chart-host" id="series-chart" role="img" aria-label="{{ t('indicator.' + spec.id + '.name') }}"></div>
     <p class="chart-empty" id="chart-empty" hidden data-i18n="chart.empty">{{ t('chart.empty') }}</p>
   </div>
+  <div class="chart-legend" id="series-chart-legend" hidden></div>
 </section>
 
 <section class="panel panel--text">
   <h2 class="panel__title" data-i18n="detail.title">{{ t('detail.title') }}</h2>
   <p id="indicator-desc">{{ t('indicator.' + spec.id + '.desc') }}</p>
-  <p class="muted"><span data-i18n="detail.formula">{{ t('detail.formula') }}</span> · <span id="indicator-formula">{{ t('indicator.' + spec.id + '.formula') }}</span></p>
+  <p class="muted" data-i18n="detail.formula">{{ t('detail.formula') }}</p>
+  <code class="formula"><span id="indicator-formula">{{ t('indicator.' + spec.id + '.formula') }}</span></code>
   <p class="muted" data-i18n="detail.percentile_note">{{ t('detail.percentile_note') }}</p>
 </section>
 

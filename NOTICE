@@ -29,10 +29,11 @@ Third-party components and attributions
    and the CryptoHistorical fetcher registration in openbb_eodhd/__init__.py.
    These additions are released under the same AGPL-3.0-only license.
 
-3) Chart.js 4.4.x (vendored at static/vendor/chart.umd.min.js)
-   Copyright (c) Chart.js contributors
-   License: MIT (see static/vendor/LICENSE.chartjs)
-   Source: https://github.com/chartjs/Chart.js
+3) TradingView Lightweight Charts 5.3.0
+   (vendored at static/vendor/lightweight-charts.standalone.production.js)
+   Copyright (c) TradingView, Inc.
+   License: Apache-2.0 (see static/vendor/LICENSE.lightweight-charts)
+   Source: https://github.com/tradingview/lightweight-charts
 
 4) Data sources (accessed at runtime, not redistributed)
    - mempool.space public API — free, no key required.
