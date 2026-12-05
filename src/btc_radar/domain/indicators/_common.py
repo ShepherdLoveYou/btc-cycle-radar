@@ -8,6 +8,42 @@ import numpy as np
 import pandas as pd
 
 
+def as_float(value: object, default: float, field: str) -> float:
+    """把 YAML 解包出的 ``object`` 收窄为 float（保留缺省值语义）。
+
+    Args:
+        value: ``Mapping.get()`` 返回的原始值。
+        default: ``value`` 为 ``None`` 时使用的缺省值。
+        field: 配置路径，仅用于错误信息。
+
+    Raises:
+        ValueError: 值不是 int / float / str 之一。
+    """
+    if value is None:
+        return default
+    if isinstance(value, (int, float, str)):
+        return float(value)
+    raise ValueError(f"{field} 必须是数值，收到 {type(value).__name__}")
+
+
+def as_int(value: object, default: int, field: str) -> int:
+    """把 YAML 解包出的 ``object`` 收窄为 int（保留缺省值语义）。
+
+    Args:
+        value: ``Mapping.get()`` 返回的原始值。
+        default: ``value`` 为 ``None`` 时使用的缺省值。
+        field: 配置路径，仅用于错误信息。
+
+    Raises:
+        ValueError: 值不是 int / float / str 之一。
+    """
+    if value is None:
+        return default
+    if isinstance(value, (int, float, str)):
+        return int(value)
+    raise ValueError(f"{field} 必须是整数，收到 {type(value).__name__}")
+
+
 def require_columns(frame: pd.DataFrame, columns: Sequence[str]) -> None:
     """校验 DataFrame 具备所需列，缺失时抛 `ValueError`（含缺失列名）。"""
     missing = [c for c in columns if c not in frame.columns]

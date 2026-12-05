@@ -103,6 +103,8 @@ class EodhdPriceSource:
 
         def _num(key: str) -> float | None:
             raw = payload.get(key)
+            if raw is None:
+                return None
             try:
                 value = float(raw)
             except (TypeError, ValueError):

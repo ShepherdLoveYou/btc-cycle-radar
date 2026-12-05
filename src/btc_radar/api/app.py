@@ -11,9 +11,10 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 from fastapi import FastAPI, Request
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
+from starlette.middleware.base import RequestResponseEndpoint
 
 from btc_radar import __version__
 from btc_radar.api.errors import install_error_handlers
@@ -170,7 +171,9 @@ def create_app(
         )
 
     @app.middleware("http")
-    async def _observability(request: Request, call_next):  # type: ignore[no-untyped-def]
+    async def _observability(
+        request: Request, call_next: RequestResponseEndpoint
+    ) -> Response:
         request_id = new_request_id()
         set_request_id(request_id)
         started = time.perf_counter()

@@ -214,7 +214,7 @@ class SnapshotService:
         self,
         store: DuckDBStore,
         config: WeightsConfig,
-        indicator_params: Mapping[str, Mapping[str, object]],
+        indicator_params: Mapping[str, dict[str, object]],
         settings: Settings,
     ) -> None:
         self.store = store
@@ -470,7 +470,10 @@ class SnapshotService:
             thresholds=thresholds,
             percentile_band=percentile_band,
             points=tuple(points),
-            stale=bool(window_end) and (datetime.now(UTC).date() - window_end).days > 2,
+            stale=(
+                window_end is not None
+                and (datetime.now(UTC).date() - window_end).days > 2
+            ),
         )
 
     async def overview_chart(self, *, range_key: str = "all") -> OverviewChartView:

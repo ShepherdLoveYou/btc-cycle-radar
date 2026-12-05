@@ -21,7 +21,7 @@ from btc_radar.constants import BTC_SYMBOL
 from btc_radar.domain.compute import compute_indicators
 from btc_radar.domain.registry import all_specs
 from btc_radar.logging import get_logger, log_event
-from btc_radar.providers.base import OnChainSource, PriceSource, SourceStatus
+from btc_radar.providers.base import OnChainSource, PriceSource, SourceHealth, SourceStatus
 from btc_radar.providers.errors import SourceError, SourceRateLimited
 
 logger = get_logger(__name__)
@@ -227,7 +227,8 @@ async def _ingest_onchain(
             report.missing.setdefault(series_id, reason)
         if batch.missing:
             report.partial = True
-        health = "ok" if rows_written else "stale"
+        health: SourceHealth = "ok" if rows_written else "stale"
+        bucket = getattr(source, "bucket", None)
         await store.update_source_state(
             SourceStatus(
                 name=source.name,
@@ -236,9 +237,7 @@ async def _ingest_onchain(
                 health=health,
                 last_success_at=batch.fetched_at if rows_written else None,
                 last_error=next(iter(batch.missing.values()), None),
-                requests_last_hour=getattr(source, "bucket", None).snapshot()
-                if getattr(source, "bucket", None) is not None
-                else 0,
+                requests_last_hour=bucket.snapshot() if bucket is not None else 0,
             ),
             success=bool(rows_written),
         )

@@ -15,7 +15,7 @@ from datetime import date
 import numpy as np
 import pandas as pd
 
-from btc_radar.domain.indicators._common import numeric_series, safe_divide, sma
+from btc_radar.domain.indicators._common import as_float, as_int, numeric_series, safe_divide, sma
 from btc_radar.domain.models import IndicatorSpec
 from btc_radar.domain.registry import register_indicator
 
@@ -39,9 +39,9 @@ def compute_ahr999(frame: pd.DataFrame, params: Mapping[str, object]) -> pd.Seri
     """计算 AHR999 序列。"""
     close = numeric_series(frame, "close")
     anchor = _as_date(params.get("anchor_date"), date(2009, 1, 3))
-    a = float(params.get("a", -17.01))
-    b = float(params.get("b", 5.84))
-    window = int(params.get("ma_window", 200))
+    a = as_float(params.get("a"), -17.01, "ahr999.a")
+    b = as_float(params.get("b"), 5.84, "ahr999.b")
+    window = as_int(params.get("ma_window"), 200, "ahr999.ma_window")
     ma = sma(close, window)
     fit = fit_price(close.index, anchor, a, b)
     ratio_ma = safe_divide(close, ma)

@@ -4,6 +4,7 @@
 
     uv run python scripts/export_static.py
     uv run python scripts/export_static.py --out /tmp/site-test
+    uv run python scripts/export_static.py --out /tmp/site-test --data-dir /tmp/seed-data
 
 设计要点：
 - 只读取本地 DuckDB，**不触发 ingest、不发网络请求**（实时价端点以零凭证构造，
@@ -145,19 +146,28 @@ def _fetch_html(
     manifest.append((rel_path, destination.stat().st_size))
 
 
-def export(out_dir: Path) -> dict[str, Any]:
-    """执行完整导出，返回构建信息字典。"""
+def export(out_dir: Path, data_dir: Path | None = None) -> dict[str, Any]:
+    """执行完整导出，返回构建信息字典。
+
+    Args:
+        out_dir: 静态站点输出目录。
+        data_dir: DuckDB 数据目录；``None`` 表示沿用 ``Settings`` 默认值。
+            测试可指向临时目录，从而与开发服务器占用的默认库彻底隔离。
+    """
     out_dir = out_dir.expanduser().resolve()
     _clean_output(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
 
     # 零凭证：导出完全离线，且绝不把本地 .env 的 key 带进任何产物。
-    settings = Settings(
-        enable_ingest=False,
-        eodhd_api_key=None,
-        bgeometrics_api_key=None,
-        log_level="WARNING",
-    )
+    settings_kwargs: dict[str, Any] = {
+        "enable_ingest": False,
+        "eodhd_api_key": None,
+        "bgeometrics_api_key": None,
+        "log_level": "WARNING",
+    }
+    if data_dir is not None:
+        settings_kwargs["data_dir"] = data_dir.expanduser().resolve()
+    settings = Settings(**settings_kwargs)
     settings.ensure_dirs()
 
     manifest: list[tuple[str, int]] = []
@@ -235,10 +245,16 @@ def main(argv: list[str] | None = None) -> int:
         default=DEFAULT_OUT,
         help=f"输出目录（默认: {DEFAULT_OUT}）",
     )
+    parser.add_argument(
+        "--data-dir",
+        type=Path,
+        default=None,
+        help="DuckDB 数据目录（默认: Settings 的 DATA_DIR）",
+    )
     args = parser.parse_args(argv)
 
     out_dir = args.out.expanduser().resolve()
-    info = export(out_dir)
+    info = export(out_dir, args.data_dir)
 
     print(f"静态站点已导出: {out_dir}")
     for path in sorted(out_dir.rglob("*")):

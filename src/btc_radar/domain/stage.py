@@ -15,7 +15,7 @@ from datetime import date
 
 import pandas as pd
 
-from btc_radar.domain.models import IndicatorSpec, StageId, StageResult, Vote
+from btc_radar.domain.models import Confidence, IndicatorSpec, StageId, StageResult, Vote
 from btc_radar.domain.percentile import percentile_band
 from btc_radar.domain.weights import Band, WeightsConfig
 
@@ -58,13 +58,16 @@ def aggregate(votes: Sequence[Vote], cfg: WeightsConfig) -> tuple[float, float]:
         `coverage` = 有效权重 / 总权重。全部缺失时返回 `(0.0, 0.0)`。
     """
     total_weight = sum(v.weight for v in votes)
-    active = [v for v in votes if v.vote is not None]
+    # 把 weight/vote 成对收窄：过滤条件同时排除 None，避免后续再次解包可选值。
+    active: list[tuple[float, int]] = [
+        (v.weight, v.vote) for v in votes if v.vote is not None
+    ]
     if not active or total_weight <= 0:
         return 0.0, 0.0
-    active_weight = sum(v.weight for v in active)
+    active_weight = sum(weight for weight, _vote in active)
     if active_weight <= 0:  # pragma: no cover — weight>0 已由配置校验保证
         return 0.0, 0.0
-    score = sum(v.weight * float(v.vote) for v in active) / active_weight
+    score = sum(weight * vote for weight, vote in active) / active_weight
     coverage = active_weight / total_weight
     return score, coverage
 
@@ -114,6 +117,7 @@ def classify(
     if window_days < cfg.percentile.low_confidence_days:
         reasons.append("short_window")
 
+    confidence: Confidence
     if reasons:
         confidence = "low"
     elif coverage < cfg.stage.medium_coverage:

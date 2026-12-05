@@ -74,7 +74,10 @@ class JsonFormatter(logging.Formatter):
             payload["message"] = record.getMessage()
         if record.exc_info:
             # 只保留异常类名，避免把上游 URL / 响应正文写进日志
-            payload["error"] = payload["error"] or record.exc_info[0].__name__
+            exc_type = record.exc_info[0]
+            payload["error"] = payload["error"] or (
+                exc_type.__name__ if exc_type is not None else "Exception"
+            )
         return json.dumps(payload, ensure_ascii=False, separators=(",", ":"))
 
 

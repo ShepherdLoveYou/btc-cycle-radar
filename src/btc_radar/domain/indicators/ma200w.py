@@ -9,7 +9,7 @@ from collections.abc import Mapping
 
 import pandas as pd
 
-from btc_radar.domain.indicators._common import numeric_series, safe_divide, sma
+from btc_radar.domain.indicators._common import as_int, numeric_series, safe_divide, sma
 from btc_radar.domain.models import IndicatorSpec
 from btc_radar.domain.registry import register_indicator
 
@@ -19,7 +19,7 @@ DEFAULT_WINDOW_DAYS = 1400
 def compute_ma200w_ratio(frame: pd.DataFrame, params: Mapping[str, object]) -> pd.Series:
     """价格 / 200 周均线；前 `window-1` 个点为 NaN。"""
     close = numeric_series(frame, "close")
-    window = int(params.get("ma_window", DEFAULT_WINDOW_DAYS))
+    window = as_int(params.get("ma_window"), DEFAULT_WINDOW_DAYS, "ma200w.ma_window")
     result = safe_divide(close, sma(close, window))
     result.name = "ma200w"
     return result
@@ -28,7 +28,7 @@ def compute_ma200w_ratio(frame: pd.DataFrame, params: Mapping[str, object]) -> p
 def moving_average(frame: pd.DataFrame, params: Mapping[str, object]) -> pd.Series:
     """详情页辅助线：200 周均线绝对值。"""
     close = numeric_series(frame, "close")
-    window = int(params.get("ma_window", DEFAULT_WINDOW_DAYS))
+    window = as_int(params.get("ma_window"), DEFAULT_WINDOW_DAYS, "ma200w.ma_window")
     return sma(close, window)
 
 

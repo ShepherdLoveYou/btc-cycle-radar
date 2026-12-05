@@ -26,15 +26,15 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Set up Python 3.13
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version-file: .python-version
 
       - name: Set up uv
-        uses: astral-sh/setup-uv@v6
+        uses: astral-sh/setup-uv@v10.4.2
         with:
           enable-cache: true
           cache-dependency-glob: uv.lock
@@ -45,7 +45,7 @@ jobs:
 
       # 复用上一次运行生成的 DuckDB：上游免费档 10 req/h，避免每次全量重拉。
       - name: Restore DuckDB cache
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: data/*.duckdb*
           key: demo-duckdb-${{ github.run_id }}
@@ -133,7 +133,7 @@ jobs:
           ls -lh demo-bundle.tar.gz
 
       - name: Upload demo artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: demo-bundle
           path: demo-bundle.tar.gz

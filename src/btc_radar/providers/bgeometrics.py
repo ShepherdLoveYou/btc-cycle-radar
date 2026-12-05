@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import asyncio
 import time
-from collections.abc import Callable, Mapping, Sequence
+from collections.abc import Awaitable, Callable, Mapping, Sequence
 from datetime import UTC, date, datetime
 from functools import partial
 from typing import Any
@@ -44,7 +44,7 @@ class BgeometricsSource:
         timeout: float = 20.0,
         base_url: str = BASE_URL,
         client_factory: Callable[[], httpx.AsyncClient] | None = None,
-        sleep: Callable[[float], asyncio.Future[None] | object] = asyncio.sleep,
+        sleep: Callable[[float], Awaitable[None]] = asyncio.sleep,
         clock: Callable[[], float] = time.monotonic,
     ) -> None:
         self.api_key = api_key
@@ -109,7 +109,7 @@ class BgeometricsSource:
                     payload = await with_backoff(
                         partial(_fetch, path),
                         source=self.name,
-                        sleep=self._sleep,  # type: ignore[arg-type]
+                        sleep=self._sleep,
                         # 每次 HTTP（含 429 重试）前都扣令牌，真实请求数不超 10/h。
                         before_attempt=self.bucket.acquire,
                     )
