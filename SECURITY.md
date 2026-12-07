@@ -53,7 +53,7 @@ GitHub 自 2026 年 4 月起为 dependency graph 增加了基于 Dependabot 的 
 
 依赖版本更新由 `.github/dependabot.yml` 的 `uv` 生态每周驱动（minor + patch 合组，major 单独开 PR），同时维护 `pyproject.toml` 与 `uv.lock`，使依赖保持在较新版本、缩短暴露窗口。
 
-安全告警会自动触发修复 PR，且同时更新 `pyproject.toml` 与 `uv.lock`（不会只改锁文件而让清单约束失配）。但请注意：其中可能包含**大版本升级**，合并前应人工过一遍上游 breaking changes，不要为了消掉一条告警而直接合并。
+安全告警会自动触发修复 PR。若修复版本超出当前约束，它会同时放宽 `pyproject.toml` 中的上界并更新 `uv.lock`；若修复版本已落在约束内，则只更新 `uv.lock`，这是正常行为。请注意：其中可能包含**大版本升级**，合并前应人工过一遍上游 breaking changes，不要为了消掉一条告警而直接合并。
 
 若某条 Python 依赖存在已知漏洞却收不到告警，优先检查仓库 **Settings → Code security** 中 Dependency graph 与 Dependabot alerts 的开关，而不是假定「这个生态不支持」。已知依赖漏洞也可按第 1 节渠道报告，我们会人工评估并发布修复。
 
@@ -72,9 +72,10 @@ Version updates are driven weekly by the `uv` ecosystem in `.github/dependabot.y
 grouped, majors as separate PRs), maintaining both `pyproject.toml` and `uv.lock` so dependencies
 stay current and the exposure window stays short.
 
-Security alerts automatically open fix PRs that update `pyproject.toml` together with `uv.lock`
-(never the lockfile alone, which would leave the manifest constraints out of sync). Note that some of
-them are **major version bumps**: review upstream breaking changes before merging rather than merging
+Security alerts automatically open fix PRs. When the patched version falls outside the current
+constraint, the PR widens the bound in `pyproject.toml` and updates `uv.lock` together; when it
+already satisfies the constraint, only `uv.lock` changes, which is expected. Note that some of them
+are **major version bumps**: review upstream breaking changes before merging rather than merging
 just to clear an alert.
 
 If a Python dependency has a known advisory but no alert appears, check **Settings → Code security**
