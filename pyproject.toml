@@ -41,7 +41,7 @@ dev = [
     "pytest-asyncio>=1.5,<2",
     "pytest-cov>=7,<8",
     "ruff>=0.6,<1",
-    "mypy>=1.11,<2",
+    "mypy>=1.11,<3",
     # mypy 需要 PyYAML 的类型存根才能对 domain/weights.py 做真实类型检查。
     "types-pyyaml>=6.0.12.20261122",
 ]
