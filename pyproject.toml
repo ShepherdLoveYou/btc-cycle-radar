@@ -34,7 +34,7 @@ dependencies = [
 # 项目仍可完整运行：provider 包内的 ImportError 守卫会退化为纯 HTTP 客户端。
 openbb = ["openbb-core>=1.6,<3"]
 dev = [
-    "pytest>=8.0,<9",
+    "pytest>=8.0,<10",
     "pytest-asyncio>=0.23,<1",
     "pytest-cov>=5,<7",
     "ruff>=0.6,<1",
