@@ -49,24 +49,33 @@ Report dependency vulnerabilities through section 1 as well. Issues in upstream 
 
 本仓库已启用 Dependabot alerts 与 security updates（`security_and_analysis.dependabot_security_updates` 为 `enabled`）。
 
-GitHub 的 dependency graph 已支持 Python 主流包管理器（含 `uv`），因此 `uv.lock` 中的依赖会被解析并参与漏洞匹配。需要注意一个容易误解的呈现细节：这类告警在 GitHub 上显示为 **`pip` 生态** + `manifest_path: uv.lock`，而不是一个独立的 `uv` 生态。看到 `pip` 字样不必怀疑扫错了文件——它扫的正是 `uv.lock`。
+GitHub 自 2026 年 4 月起为 dependency graph 增加了基于 Dependabot 的 Python 解析，覆盖 pip、`uv`、Poetry 等主流包管理器（见 [changelog 2026-04-23](https://github.blog/changelog/2026-04-23-dependabot-graphs-for-python/)），因此 `uv.lock` 中的依赖会被解析并参与漏洞匹配。需要注意一个容易误解的呈现细节：这类告警在 GitHub 上显示为 **`pip` 生态** + `manifest_path: uv.lock`，而不是一个独立的 `uv` 生态。看到 `pip` 字样不必怀疑扫错了文件——它扫的正是 `uv.lock`。
 
 依赖版本更新由 `.github/dependabot.yml` 的 `uv` 生态每周驱动（minor + patch 合组，major 单独开 PR），同时维护 `pyproject.toml` 与 `uv.lock`，使依赖保持在较新版本、缩短暴露窗口。
+
+安全告警会自动触发修复 PR，且同时更新 `pyproject.toml` 与 `uv.lock`（不会只改锁文件而让清单约束失配）。但请注意：其中可能包含**大版本升级**，合并前应人工过一遍上游 breaking changes，不要为了消掉一条告警而直接合并。
 
 若某条 Python 依赖存在已知漏洞却收不到告警，优先检查仓库 **Settings → Code security** 中 Dependency graph 与 Dependabot alerts 的开关，而不是假定「这个生态不支持」。已知依赖漏洞也可按第 1 节渠道报告，我们会人工评估并发布修复。
 
 This repository has Dependabot alerts and security updates enabled
 (`security_and_analysis.dependabot_security_updates` is `enabled`).
 
-GitHub's dependency graph supports the major Python package managers, including `uv`, so dependencies
-in `uv.lock` are resolved and matched against advisories. One detail is easy to misread: on GitHub
-such alerts appear under the **`pip` ecosystem** with `manifest_path: uv.lock`, not as a separate
-`uv` ecosystem. Seeing `pip` there does not mean the wrong file is being scanned — that is exactly
-`uv.lock`.
+Since April 2026 GitHub's dependency graph resolves Python dependencies through a Dependabot-based
+job covering the major package managers — pip, `uv`, and Poetry
+(see the [2026-04-23 changelog](https://github.blog/changelog/2026-04-23-dependabot-graphs-for-python/)) —
+so dependencies in `uv.lock` are resolved and matched against advisories. One detail is easy to
+misread: on GitHub such alerts appear under the **`pip` ecosystem** with `manifest_path: uv.lock`,
+not as a separate `uv` ecosystem. Seeing `pip` there does not mean the wrong file is being scanned —
+that is exactly `uv.lock`.
 
 Version updates are driven weekly by the `uv` ecosystem in `.github/dependabot.yml` (minor + patch
 grouped, majors as separate PRs), maintaining both `pyproject.toml` and `uv.lock` so dependencies
 stay current and the exposure window stays short.
+
+Security alerts automatically open fix PRs that update `pyproject.toml` together with `uv.lock`
+(never the lockfile alone, which would leave the manifest constraints out of sync). Note that some of
+them are **major version bumps**: review upstream breaking changes before merging rather than merging
+just to clear an alert.
 
 If a Python dependency has a known advisory but no alert appears, check **Settings → Code security**
 for the Dependency graph and Dependabot alerts toggles before assuming the ecosystem is unsupported.
