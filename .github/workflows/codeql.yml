@@ -41,16 +41,17 @@ jobs:
         uses: actions/checkout@v7
 
       - name: Initialize CodeQL
-        # 精确 tag（已用 git ls-remote --tags 验证存在），不用浮点 v3
-        uses: github/codeql-action/init@v3.39.5
+        # 精确 tag（已用 git ls-remote --tags 验证存在），不用浮点 v4。
+        # 用 v4 而非 v3：CodeQL Action v3 于 2026-12 弃用。
+        uses: github/codeql-action/init@v4.39.5
         with:
           languages: ${{ matrix.language }}
           queries: security-and-quality
 
       - name: Autobuild
-        uses: github/codeql-action/autobuild@v3.39.5
+        uses: github/codeql-action/autobuild@v4.39.5
 
       - name: Perform CodeQL Analysis
-        uses: github/codeql-action/analyze@v3.39.5
+        uses: github/codeql-action/analyze@v4.39.5
         with:
           category: "/language:${{ matrix.language }}"
