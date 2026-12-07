@@ -45,24 +45,30 @@ Only the latest release built from `main` receives security fixes; please upgrad
 
 Report dependency vulnerabilities through section 1 as well. Issues in upstream OpenBB / BGeometrics / EODHD should go to those providers directly, with a copy to us so we can assess fallback-chain impact.
 
-## 5. 依赖安全告警的已知限制 / Known limitations of dependency security alerts
+## 5. 依赖安全告警 / Dependency security alerts
 
-**结论先行：本仓库的 Dependabot security updates 显示为 enabled，但 Python 依赖目前不会产生漏洞告警。请不要把「已开启」理解为「已覆盖」。**
+本仓库已启用 Dependabot alerts 与 security updates（`security_and_analysis.dependabot_security_updates` 为 `enabled`）。
 
-**Bottom line: Dependabot security updates are marked *enabled* on this repository, yet Python dependencies currently produce **no** vulnerability alerts. Do not read "enabled" as "covered".**
+GitHub 的 dependency graph 已支持 Python 主流包管理器（含 `uv`），因此 `uv.lock` 中的依赖会被解析并参与漏洞匹配。需要注意一个容易误解的呈现细节：这类告警在 GitHub 上显示为 **`pip` 生态** + `manifest_path: uv.lock`，而不是一个独立的 `uv` 生态。看到 `pip` 字样不必怀疑扫错了文件——它扫的正是 `uv.lock`。
 
-- **原因**：GitHub 的 dependency graph 目前不解析 `uv.lock`，无法把本项目的 Python 依赖解析成可匹配 advisory 的依赖树。因此 Dependabot 的 security updates 虽然开关为 enabled，但对这些依赖不会开出任何告警或修复 PR（上游 tracking：`dependabot-core` issue #11913，尚未关闭）。
-- **Cause**: GitHub's dependency graph does not currently parse `uv.lock`, so the project's Python dependencies cannot be resolved into a dependency tree that advisories can be matched against. Dependabot security updates therefore stay *enabled* without ever raising an alert or opening a fix PR for them (upstream tracking: `dependabot-core` issue #11913, still open).
+依赖版本更新由 `.github/dependabot.yml` 的 `uv` 生态每周驱动（minor + patch 合组，major 单独开 PR），同时维护 `pyproject.toml` 与 `uv.lock`，使依赖保持在较新版本、缩短暴露窗口。
 
-- **当前缓解措施**（两层，均已在 CI 中常态运行）：
-  1. **Dependabot 版本更新**：`.github/dependabot.yml` 用 `uv` 生态每周跟进 `pyproject.toml` 与 `uv.lock`（minor + patch 合组，major 单独开 PR），使依赖保持在较新版本，缩短暴露窗口。
-  2. **CI 门禁**：每次 push / PR 都跑 `ruff check`、`mypy src/btc_radar`、`pytest`（174 个用例，默认断网、不需要任何 API key），并额外跑 `gitleaks` 密钥扫描与 CodeQL 静态分析。升级导致的破坏性变更会在合并前被拦住，而不是等漏洞告警。
-- **Current mitigations** (two layers, both always on in CI):
-  1. **Dependabot version updates**: `.github/dependabot.yml` uses the `uv` ecosystem to track `pyproject.toml` and `uv.lock` weekly (minor + patch grouped, majors as separate PRs), keeping dependencies fresh and shortening the exposure window.
-  2. **CI gates**: every push / PR runs `ruff check`, `mypy src/btc_radar`, and `pytest` (174 cases, offline by default, no API key needed), plus `gitleaks` secret scanning and CodeQL static analysis. Breaking upgrades are caught before merge rather than after an advisory lands.
+若某条 Python 依赖存在已知漏洞却收不到告警，优先检查仓库 **Settings → Code security** 中 Dependency graph 与 Dependabot alerts 的开关，而不是假定「这个生态不支持」。已知依赖漏洞也可按第 1 节渠道报告，我们会人工评估并发布修复。
 
-- **若需要真正的漏洞告警**：可将锁定的依赖导出为 `requirements.txt`（例如 `uv export --format requirements.txt --no-hashes -o requirements.txt`，已在本地实测可用）并提交，供 dependency graph 按 `pip` 生态解析。这会引入一份需要与 `uv.lock` 保持同步的派生文件，属于**已知取舍**，尚未实施；如社区有需求，欢迎按第 1 节之外的普通 Issue 讨论。
-- **If you need real vulnerability alerts**: export the pinned dependency set to `requirements.txt` (e.g. `uv export --format requirements.txt --no-hashes -o requirements.txt`, verified working locally) and commit it, so the dependency graph can resolve it under the `pip` ecosystem. That introduces a derived file that must be kept in sync with `uv.lock` — a **known trade-off** we have not adopted. If you need it, feel free to raise a regular issue to discuss.
+This repository has Dependabot alerts and security updates enabled
+(`security_and_analysis.dependabot_security_updates` is `enabled`).
 
-- **影响范围**：本限制只影响「自动漏洞告警」这一层；它**不**影响版本更新、CI 门禁、密钥扫描与 CodeQL。已知依赖漏洞仍可按第 1 节渠道报告，我们会人工评估并发布修复。
-- **Scope**: this limitation affects only the *automated vulnerability alerting* layer. It does **not** affect version updates, CI gates, secret scanning, or CodeQL. Known dependency vulnerabilities can still be reported through section 1 and we will assess and patch them manually.
+GitHub's dependency graph supports the major Python package managers, including `uv`, so dependencies
+in `uv.lock` are resolved and matched against advisories. One detail is easy to misread: on GitHub
+such alerts appear under the **`pip` ecosystem** with `manifest_path: uv.lock`, not as a separate
+`uv` ecosystem. Seeing `pip` there does not mean the wrong file is being scanned — that is exactly
+`uv.lock`.
+
+Version updates are driven weekly by the `uv` ecosystem in `.github/dependabot.yml` (minor + patch
+grouped, majors as separate PRs), maintaining both `pyproject.toml` and `uv.lock` so dependencies
+stay current and the exposure window stays short.
+
+If a Python dependency has a known advisory but no alert appears, check **Settings → Code security**
+for the Dependency graph and Dependabot alerts toggles before assuming the ecosystem is unsupported.
+Known dependency vulnerabilities can also be reported through section 1 and we will assess and patch
+them manually.

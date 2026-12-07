@@ -21,8 +21,7 @@ updates:
       - "dependencies"
       - "python"
     commit-message:
-      # prefix 只写类型，scope 交给 include: "scope" 追加。
-      # 写成 "chore(deps)" 会变成 chore(deps)(deps)：scope 重复。
+      # prefix 只写类型；依赖类型由 include: "scope" 追加，避免重复。
       prefix: "chore"
       include: "scope"
     groups:
@@ -47,6 +46,6 @@ updates:
       - "dependencies"
       - "github-actions"
     commit-message:
-      # 同上：prefix 不带括号，避免 ci(deps)(deps) 这类 scope 重复。
+      # 同上：prefix 只写类型，依赖类型由 include: "scope" 补充。
       prefix: "ci"
       include: "scope"
