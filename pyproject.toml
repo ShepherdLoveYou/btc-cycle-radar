@@ -34,9 +34,12 @@ dependencies = [
 # 项目仍可完整运行：provider 包内的 ImportError 守卫会退化为纯 HTTP 客户端。
 openbb = ["openbb-core>=1.6,<3"]
 dev = [
-    "pytest>=8.0,<9",
-    "pytest-asyncio>=0.23,<1",
-    "pytest-cov>=5,<7",
+    # pytest 9.0.3 修复 GHSA-6w46-j5rx-g56g（tmpdir 处理漏洞，medium）。
+    # 插件必须同步升到兼容 pytest 9 的版本，否则 pytest-asyncio 0.26 会报
+    # AttributeError: 'Package' object has no attribute 'obj'。
+    "pytest>=9.0.3,<10",
+    "pytest-asyncio>=1.5,<2",
+    "pytest-cov>=7,<8",
     "ruff>=0.6,<1",
     "mypy>=1.11,<2",
     # mypy 需要 PyYAML 的类型存根才能对 domain/weights.py 做真实类型检查。
