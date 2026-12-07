@@ -1,0 +1,71 @@
+name: 功能建议 / Feature request
+description: 提出一个新功能或改进想法 / Propose a new feature or improvement
+title: "[Feature]: "
+labels:
+  - "enhancement"
+body:
+  - type: markdown
+    attributes:
+      value: |
+        这个项目的第一原则是**可解释**：任何新增指标或结论都必须能追溯到原始数据。
+        提建议时请顺带说明它如何保持这一点。
+
+        The project's first principle is **explainability**: every new indicator or
+        verdict must stay traceable to raw data. Please say how your idea keeps that.
+
+  - type: checkboxes
+    id: preflight
+    attributes:
+      label: 提交前确认 / Pre-flight
+      options:
+        - label: 我已搜索过现有 Issue 与 Discussions，确认不是重复建议。/ I searched existing issues and discussions.
+          required: true
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: 要解决的问题 / Problem
+      description: 你遇到的具体场景与痛点，不要直接跳到方案。/ The concrete scenario and pain point — not the solution yet.
+      placeholder: "我想在自托管时…，但现在只能…"
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: 建议方案 / Proposed solution
+      description: 你希望它如何工作？涉及哪个指标、页面或 API？/ How should it work? Which indicator, page or endpoint?
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: 替代方案 / Alternatives considered
+      description: 你试过的绕行方式，或考虑过但放弃的设计及原因。/ Workarounds you tried, or designs you rejected and why.
+    validations:
+      required: true
+
+  - type: dropdown
+    id: scope
+    attributes:
+      label: 影响范围 / Scope
+      description: 你预期这项改动落在哪里？/ Where do you expect the change to land?
+      multiple: true
+      options:
+        - 领域层指标 / Domain indicators
+        - API 接口 / API
+        - 前端页面 / Web UI
+        - 静态导出 / Static export
+        - 数据接入 / Data ingestion
+        - 文档 / Docs
+    validations:
+      required: false
+
+  - type: textarea
+    id: extra
+    attributes:
+      label: 补充信息 / Additional context
+      description: 参考实现、数据来源、论文或截图。/ References, data sources, papers or screenshots.
+    validations:
+      required: false

@@ -1,6 +1,6 @@
 # BTC Cycle Radar
 
-[![CI](https://github.com/ShepherdLoveYou/btc-cycle-radar/actions/workflows/ci.yml/badge.svg)](https://github.com/ShepherdLoveYou/btc-cycle-radar/actions/workflows/ci.yml) [![Pages](https://img.shields.io/badge/pages-live-brightgreen)](https://shepherdloveyou.github.io/btc-cycle-radar/) [![License](https://img.shields.io/badge/license-AGPL--3.0--only-blue)](LICENSE) [![Python](https://img.shields.io/badge/python-3.13-blue)](pyproject.toml) [![Tests](https://img.shields.io/badge/tests-160%2B%20passed-brightgreen)](https://github.com/ShepherdLoveYou/btc-cycle-radar/actions/workflows/ci.yml)
+[![CI](https://github.com/ShepherdLoveYou/btc-cycle-radar/actions/workflows/ci.yml/badge.svg)](https://github.com/ShepherdLoveYou/btc-cycle-radar/actions/workflows/ci.yml) [![Pages](https://img.shields.io/badge/pages-live-brightgreen)](https://shepherdloveyou.github.io/btc-cycle-radar/) [![License](https://img.shields.io/badge/license-AGPL--3.0--only-blue)](LICENSE) [![Python](https://img.shields.io/badge/python-3.13-blue)](pyproject.toml) [![Tests](https://img.shields.io/badge/tests-174%20passed-brightgreen)](https://github.com/ShepherdLoveYou/btc-cycle-radar/actions/workflows/ci.yml)
 
 > 一个可自托管、可解释的比特币链上周期雷达：把 10 个指标压成一次可追溯的投票，回答「现在处于周期哪一段」。 / A self-hostable, explainable Bitcoin on-chain cycle radar: ten indicators distilled into one traceable vote that answers "where are we in the cycle?"
 

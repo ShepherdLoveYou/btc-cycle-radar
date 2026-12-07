@@ -1,0 +1,49 @@
+# Dependabot：依赖与 Actions 版本自动跟进。
+# 每周一次，minor + patch 合并成单个 PR，降低维护噪音。
+version: 2
+
+updates:
+  # Python 依赖：用 uv 生态而非 pip。
+  # 关键原因：pip 生态只改 pyproject.toml，不更新 uv.lock；而 CI 用
+  # `uv sync --frozen`，lock 不同步会让它提的 PR 直接红。uv 生态同时维护
+  # pyproject.toml 与 uv.lock（需要 uv >= 0.11）。
+  # Use the uv ecosystem (not pip): pip only edits pyproject.toml and leaves
+  # uv.lock stale, which breaks `uv sync --frozen` in CI.
+  - package-ecosystem: "uv"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "03:00"
+      timezone: "Etc/UTC"
+    open-pull-requests-limit: 5
+    labels:
+      - "dependencies"
+      - "python"
+    commit-message:
+      prefix: "chore(deps)"
+      include: "scope"
+    groups:
+      # minor + patch 合并为一个 PR；major 单独开，避免一次性破坏
+      python-minor-patch:
+        patterns:
+          - "*"
+        update-types:
+          - "minor"
+          - "patch"
+
+  # GitHub Actions 版本
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "03:30"
+      timezone: "Etc/UTC"
+    open-pull-requests-limit: 5
+    labels:
+      - "dependencies"
+      - "github-actions"
+    commit-message:
+      prefix: "ci(deps)"
+      include: "scope"

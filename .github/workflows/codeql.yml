@@ -1,0 +1,56 @@
+name: CodeQL
+
+# 代码扫描：推送与 PR 到 main 时扫，另外每周一 03:00 UTC 全量扫一次，
+# 以捕获「依赖未变但规则库更新」后新暴露的问题。
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  schedule:
+    - cron: "0 3 * * 1"
+
+permissions:
+  contents: read
+  security-events: write
+
+# 同一 ref 的新提交取消旧运行，节省配额
+concurrency:
+  group: codeql-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  analyze:
+    name: Analyze (${{ matrix.language }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    permissions:
+      contents: read
+      security-events: write
+      # private 仓库的 CodeQL 需要读取 actions 元数据
+      actions: read
+
+    strategy:
+      fail-fast: false
+      matrix:
+        language: [python]
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Initialize CodeQL
+        # 精确 tag（已用 git ls-remote --tags 验证存在），不用浮点 v3
+        uses: github/codeql-action/init@v3.39.5
+        with:
+          languages: ${{ matrix.language }}
+          queries: security-and-quality
+
+      - name: Autobuild
+        uses: github/codeql-action/autobuild@v3.39.5
+
+      - name: Perform CodeQL Analysis
+        uses: github/codeql-action/analyze@v3.39.5
+        with:
+          category: "/language:${{ matrix.language }}"

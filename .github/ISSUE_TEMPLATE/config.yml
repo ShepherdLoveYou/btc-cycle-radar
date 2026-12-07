@@ -1,0 +1,13 @@
+# 关闭空白 Issue：强制走模板，避免信息不全的工单。
+blank_issues_enabled: false
+
+contact_links:
+  - name: 提问与讨论 / Questions & Discussions
+    url: https://github.com/ShepherdLoveYou/btc-cycle-radar/discussions
+    about: 使用问题、部署求助、想法交流请走 Discussions。/ Use Discussions for usage questions, deployment help and ideas.
+  - name: 安全问题 / Security vulnerability
+    url: https://github.com/ShepherdLoveYou/btc-cycle-radar/security/advisories/new
+    about: 请勿在公开 Issue 中披露漏洞，改用私有 Advisory。/ Do not disclose vulnerabilities in public issues; use a private advisory.
+  - name: 贡献指南 / Contributing guide
+    url: https://github.com/ShepherdLoveYou/btc-cycle-radar/blob/main/CONTRIBUTING.md
+    about: 开发环境、代码规范、提交前检查清单。/ Dev setup, code standards, pre-commit checklist.

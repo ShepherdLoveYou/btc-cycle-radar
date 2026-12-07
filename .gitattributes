@@ -1,0 +1,24 @@
+# 统一换行符：仓库内文本一律 LF，避免 Windows 贡献者产生噪音 diff。
+# Normalize line endings: all text is stored as LF in the repo.
+* text=auto eol=lf
+
+# 二进制文件不做换行符转换（否则会破坏文件）。
+# Binary assets must never be line-ending converted.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.webp binary
+*.woff binary
+*.woff2 binary
+*.duckdb binary
+*.duckdb.wal binary
+*.parquet binary
+
+# 生成物与语言统计：只把真正的第三方资源排除在语言统计外。
+# static/js、static/css 是自研源码（约 2.8k 行），必须计入仓库语言占比，
+# 因此只标记 static/vendor/；把整个 static/ 标成 vendored 会让仓库看起来像纯 Python。
+# Only third-party assets are vendored; static/js and static/css are first-party source.
+static/vendor/** linguist-vendored
+docs/assets/** linguist-documentation

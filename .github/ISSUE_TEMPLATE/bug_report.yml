@@ -1,0 +1,121 @@
+name: Bug 报告 / Bug report
+description: 报告一个可复现的缺陷 / Report a reproducible defect
+title: "[Bug]: "
+labels:
+  - "bug"
+body:
+  - type: markdown
+    attributes:
+      value: |
+        感谢反馈。请尽量把「环境 + 复现 + 期望 + 实际」写全，这决定了能否一次定位。
+
+        ⚠️ **请勿粘贴任何密钥**：`EODHD_API_KEY`、`.env` 内容、账户 ID、私有地址。
+        日志里出现密钥请先用 `***` 替换。若怀疑是安全漏洞，请改用仓库
+        **Security → Report a vulnerability** 私下报告。
+
+  - type: checkboxes
+    id: preflight
+    attributes:
+      label: 提交前确认 / Pre-flight
+      options:
+        - label: 我已搜索过现有 Issue 与 Discussions，确认不是重复问题。/ I searched existing issues and discussions.
+          required: true
+        - label: 我确认报告内容不含任何密钥或隐私数据。/ This report contains no secrets or private data.
+          required: true
+
+  - type: dropdown
+    id: deploy_mode
+    attributes:
+      label: 部署方式 / Deployment
+      description: 你在以什么方式运行？/ How are you running the app?
+      options:
+        - 本地 uv run / Local uv run
+        - Docker Compose
+        - 静态导出（static/）+ 任意静态托管 / Static export
+        - 在线 Demo（GitHub Pages）
+        - 其他 / Other
+    validations:
+      required: true
+
+  - type: input
+    id: version
+    attributes:
+      label: 版本 / Version
+      description: 见 `pyproject.toml`、`CHANGELOG.md` 或镜像 tag。/ See pyproject.toml, CHANGELOG.md or image tag.
+      placeholder: "0.1.0"
+    validations:
+      required: true
+
+  - type: input
+    id: python_version
+    attributes:
+      label: Python 版本 / Python version
+      placeholder: "3.13.0"
+    validations:
+      required: true
+
+  - type: input
+    id: os
+    attributes:
+      label: 操作系统 / OS
+      placeholder: "Windows 11 / macOS 15 / Ubuntu 24.04"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: data_source
+    attributes:
+      label: 数据源模式 / Data source mode
+      description: 是否配置了 `EODHD_API_KEY`？离线兜底是否触发？/ Is EODHD_API_KEY set? Was fallback triggered?
+      options:
+        - EODHD 在线（配置了 API key）
+        - 离线快照兜底 / Offline snapshot fallback
+        - 不确定 / Not sure
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: 复现步骤 / Steps to reproduce
+      description: 从干净环境开始的精确命令序列。/ Exact commands from a clean state.
+      placeholder: |
+        1. uv sync --frozen --all-extras
+        2. uv run uvicorn btc_radar.app:app --port 8000
+        3. 打开 http://127.0.0.1:8000 ，切换周期为 4y
+        4. ...
+      render: shell
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: 期望行为 / Expected behavior
+    validations:
+      required: true
+
+  - type: textarea
+    id: actual
+    attributes:
+      label: 实际行为 / Actual behavior
+      description: 附截图或录屏会更快定位。/ Screenshots or recordings help.
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: 日志 / Logs
+      description: 相关服务端日志或浏览器控制台。**必须移除密钥与个人信息。** / Server logs or browser console output. Remove all secrets first.
+      render: shell
+    validations:
+      required: false
+
+  - type: textarea
+    id: extra
+    attributes:
+      label: 补充信息 / Additional context
+      description: 最近的改动、是否只在该环境出现、试过的排查。/ Recent changes, environment-specific behavior, what you already tried.
+    validations:
+      required: false
